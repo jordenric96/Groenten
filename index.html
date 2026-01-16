@@ -6,38 +6,49 @@
     <title>Mijn Groenten Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
+        /* CSS RESET & LAYOUT FIXES */
+        * {
+            box-sizing: border-box; /* Dit voorkomt het horizontale scrollen */
+        }
+
         :root {
             --bg-color: #1a2f23;
             --card-bg: rgba(20, 20, 20, 0.6);
-            --accent-green: #4ade80; /* Planten */
-            --accent-blue: #60a5fa;  /* Binnen zaaien */
-            --accent-yellow: #facc15; /* Buiten zaaien */
-            --accent-red: #f472b6;   /* Oogsten (roze/rood tint) */
+            --accent-green: #4ade80; 
+            --accent-blue: #60a5fa;  
+            --accent-yellow: #facc15; 
+            --accent-red: #f472b6;   
             --text-color: #ffffff;
         }
 
         body {
             margin: 0;
-            padding: 40px;
+            padding: 20px;
             font-family: 'Fredoka', sans-serif;
             background: linear-gradient(135deg, #0f1c15 0%, #1e3a2f 100%);
             color: var(--text-color);
             min-height: 100vh;
+            overflow-x: hidden; /* Verbergt horizontale scrollbalk */
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Dit centreert alles horizontaal */
         }
 
         h1 {
             text-align: center;
-            font-size: 3rem;
-            margin-bottom: 50px;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
             text-shadow: 0 0 25px var(--accent-green);
             letter-spacing: 2px;
+            width: 100%;
         }
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 35px;
-            max-width: 1400px;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px; /* Zorgt dat het niet te breed wordt op grote schermen */
             margin: 0 auto;
         }
 
@@ -78,14 +89,13 @@
         .status-badge {
             padding: 6px 12px;
             border-radius: 12px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 1px;
             box-shadow: 0 0 10px rgba(0,0,0,0.2);
         }
 
-        /* Kalender Grid */
         .calendar-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -115,13 +125,11 @@
             font-size: 0.95rem;
         }
 
-        /* Kleurtjes voor de borders */
         .border-blue { border-left-color: var(--accent-blue); }
         .border-yellow { border-left-color: var(--accent-yellow); }
         .border-green { border-left-color: var(--accent-green); }
         .border-red { border-left-color: var(--accent-red); }
 
-        /* Countdown Sectie */
         .action-box {
             text-align: center;
             background: rgba(0,0,0,0.2);
@@ -131,40 +139,49 @@
             border: 1px solid rgba(255,255,255,0.1);
         }
 
-        .action-title {
-            font-size: 0.9rem;
-            opacity: 0.8;
-            margin-bottom: 5px;
-        }
+        .action-title { font-size: 0.9rem; opacity: 0.8; margin-bottom: 5px; }
+        .action-main { font-size: 1.4rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+        .action-sub { font-size: 0.8rem; opacity: 0.6; font-style: italic; margin-bottom: 15px; }
 
-        .action-main {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 5px;
-        }
-
-        .action-sub {
-            font-size: 0.8rem;
-            opacity: 0.6;
-            font-style: italic;
-        }
-
-        /* Progress bar */
-        .progress-container {
-            height: 6px;
+        /* Nieuwe Progress Bar Styles */
+        .progress-track {
+            height: 10px;
             background: rgba(255,255,255,0.1);
-            border-radius: 3px;
-            margin-top: 15px;
+            border-radius: 5px;
             overflow: hidden;
+            position: relative;
         }
-        .progress-bar {
+        
+        .progress-fill {
             height: 100%;
-            background: var(--accent-green);
-            width: 0%;
-            transition: width 1s ease;
+            border-radius: 5px;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
         }
 
+        /* Glanseffect op de balk */
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-20deg);
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.7rem;
+            opacity: 0.5;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            body { padding: 10px; }
+        }
     </style>
 </head>
 <body>
@@ -174,8 +191,6 @@
     <div class="dashboard-grid" id="dashboard"></div>
 
     <script>
-        // Data structuur: Maanden zijn 1 (januari) tot 12 (december)
-        // 0 betekent "niet van toepassing"
         const vegData = [
             {
                 name: "Broccoli",
@@ -196,7 +211,7 @@
             {
                 name: "Wortelen",
                 icon: "🥕",
-                sowIndoor: null, // Wortels zaai je direct buiten
+                sowIndoor: null,
                 sowOutdoor: { start: 3, end: 7, text: "Mrt - Jul" },
                 plantOut: null,
                 harvest: { start: 6, end: 11, text: "Jun - Nov" }
@@ -213,37 +228,89 @@
                 name: "Komkommer",
                 icon: "🥒",
                 sowIndoor: { start: 4, end: 5, text: "Apr - Mei" },
-                sowOutdoor: null, // Komkommers meestal binnen voorzaaien of in kas
+                sowOutdoor: null,
                 plantOut: { start: 5, end: 6, text: "Mei - Jun" },
                 harvest: { start: 7, end: 9, text: "Jul - Sep" }
             }
         ];
 
-        function getMonthName(monthIndex) {
-            const months = ["Jan", "Feb", "Mrt", "Apr", "Mei", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
-            return months[monthIndex];
+        function getProgressData(startMonth, endMonth, isWaiting, nextStartMonth) {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            
+            // Zet maanden om naar datum objecten
+            // Let op: in JS is maand 0 = jan, dus we doen -1
+            let startDate, endDate;
+            let labelStart, labelEnd;
+
+            if (isWaiting) {
+                // Countdown logica: start is "vandaag" (fictief), eind is de startdatum
+                // We maken de balk visueel 30 dagen lang voor de "start"
+                startDate = new Date(); 
+                startDate.setDate(now.getDate() - 1); // Start is gisteren voor berekening
+                
+                let targetYear = currentYear;
+                if (nextStartMonth < now.getMonth() + 1) targetYear++;
+                
+                endDate = new Date(targetYear, nextStartMonth - 1, 1); // 1e van de maand
+                
+                // Bereken verschil in dagen
+                const diffTime = endDate - now;
+                const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                // Maximaal 60 dagen balk, anders staat hij op 0
+                const maxCountdown = 60;
+                let pct = 0;
+                if (daysLeft < maxCountdown) {
+                    pct = 100 - ((daysLeft / maxCountdown) * 100);
+                }
+                
+                return {
+                    percent: Math.max(5, pct), // Minimaal streepje
+                    labelLeft: "Nu",
+                    labelRight: `${daysLeft} dagen tot start`
+                };
+
+            } else {
+                // Actieve periode logica
+                startDate = new Date(currentYear, startMonth - 1, 1);
+                // Einde is de laatste dag van de eindmaand
+                endDate = new Date(currentYear, endMonth, 0); 
+
+                const totalDuration = endDate - startDate;
+                const elapsed = now - startDate;
+                let pct = (elapsed / totalDuration) * 100;
+                
+                // Bereken dagen over
+                const leftTime = endDate - now;
+                const daysLeft = Math.ceil(leftTime / (1000 * 60 * 60 * 24));
+
+                return {
+                    percent: Math.max(0, Math.min(100, pct)),
+                    labelLeft: "Start",
+                    labelRight: "Einde" // of `${daysLeft} dagen`
+                };
+            }
         }
 
         function getCurrentStatus(veg) {
             const now = new Date();
-            const currentMonth = now.getMonth() + 1; // 1-12
+            const currentMonth = now.getMonth() + 1; 
 
-            // Hulpfunctie om te checken of we in een periode zitten
             const inPeriod = (p) => p && currentMonth >= p.start && currentMonth <= p.end;
-            // Hulpfunctie om te checken of een periode eraan komt
             const isUpcoming = (p) => p && currentMonth < p.start;
 
-            // Logica voor prioriteit (wat is nu belangrijk?)
-            if (inPeriod(veg.harvest)) return { text: "OOGSTEN!", color: "var(--accent-red)", label: "Nu bezig" };
-            if (inPeriod(veg.plantOut)) return { text: "Buiten planten", color: "var(--accent-green)", label: "Nu doen" };
-            if (inPeriod(veg.sowOutdoor)) return { text: "Buiten zaaien", color: "var(--accent-yellow)", label: "Nu doen" };
-            if (inPeriod(veg.sowIndoor)) return { text: "Binnen zaaien", color: "var(--accent-blue)", label: "Nu doen" };
+            // 1. Check of we ergens middenin zitten (ACTIEF)
+            if (inPeriod(veg.harvest)) return { text: "OOGSTEN!", color: "var(--accent-red)", label: "Nu bezig", active: true, start: veg.harvest.start, end: veg.harvest.end };
+            if (inPeriod(veg.plantOut)) return { text: "Buiten planten", color: "var(--accent-green)", label: "Nu doen", active: true, start: veg.plantOut.start, end: veg.plantOut.end };
+            if (inPeriod(veg.sowOutdoor)) return { text: "Buiten zaaien", color: "var(--accent-yellow)", label: "Nu doen", active: true, start: veg.sowOutdoor.start, end: veg.sowOutdoor.end };
+            if (inPeriod(veg.sowIndoor)) return { text: "Binnen zaaien", color: "var(--accent-blue)", label: "Nu doen", active: true, start: veg.sowIndoor.start, end: veg.sowIndoor.end };
 
-            // Als we nergens middenin zitten, wat is het volgende?
-            // We checken in chronologische volgorde van het jaar
-            let nextAction = "Wachten...";
+            // 2. Zo niet, wat is het volgende? (WACHTEN)
+            let nextAction = "Rustperiode";
             let monthsLeft = 99;
             let actionColor = "#aaa";
+            let nextStart = 0;
 
             const checks = [
                 { p: veg.sowIndoor, name: "Binnen zaaien", col: "var(--accent-blue)" },
@@ -253,26 +320,37 @@
             ];
 
             for (let c of checks) {
-                if (c.p && isUpcoming(c.p)) {
-                    let diff = c.p.start - currentMonth;
-                    if (diff < monthsLeft) {
-                        monthsLeft = diff;
-                        nextAction = c.name;
-                        actionColor = c.col;
+                if (c.p) {
+                    // Simpele check voor 'komt nog dit jaar'
+                    if (currentMonth < c.p.start) {
+                        let diff = c.p.start - currentMonth;
+                        if (diff < monthsLeft) {
+                            monthsLeft = diff;
+                            nextAction = c.name;
+                            actionColor = c.col;
+                            nextStart = c.p.start;
+                        }
+                    } 
+                    // Of volgend jaar (als we bijv in nov zitten en volgende is jan)
+                    else if (monthsLeft === 99) {
+                        // Dit is een simpele fallback, in realiteit zou je naar year+1 kijken
+                        // Voor nu laten we dit als 'Rust' of pakken de eerste van volgend jaar
+                        // We laten het even op Rustperiode staan als het > dec is.
                     }
                 }
             }
 
-            if (monthsLeft === 99) {
-                // Alles is voorbij voor dit jaar
-                return { text: "Rustperiode", color: "#888", label: "Tot volgend jaar!" };
+            if (monthsLeft !== 99) {
+                return { 
+                    text: `Wachten op: ${nextAction}`, 
+                    color: actionColor, 
+                    label: "Binnenkort", 
+                    active: false,
+                    nextStart: nextStart
+                };
             }
 
-            return { 
-                text: nextAction, 
-                color: actionColor, 
-                label: monthsLeft === 1 ? "Over 1 maand" : `Over ${monthsLeft} maanden` 
-            };
+            return { text: "Rustperiode", color: "#666", label: "Zzz...", active: false, nextStart: null };
         }
 
         function renderDashboard() {
@@ -281,12 +359,29 @@
             vegData.forEach(veg => {
                 const status = getCurrentStatus(veg);
                 
-                // HTML bouwen voor de 4 blokjes info
-                // We gebruiken 'N.v.t.' of '-' als data null is
                 const htmlIndoor = veg.sowIndoor ? veg.sowIndoor.text : "-";
                 const htmlOutdoor = veg.sowOutdoor ? veg.sowOutdoor.text : "-";
                 const htmlPlant = veg.plantOut ? veg.plantOut.text : "-";
                 const htmlHarvest = veg.harvest ? veg.harvest.text : "-";
+
+                // Bereken progressie
+                let progressData = { percent: 0, labelLeft: "", labelRight: "" };
+                
+                if (status.active) {
+                    progressData = getProgressData(status.start, status.end, false, 0);
+                } else if (status.nextStart) {
+                    progressData = getProgressData(0, 0, true, status.nextStart);
+                }
+
+                // Subtekst bepalen
+                let subText = "";
+                if (status.active) {
+                    subText = `Looptijd: ${Math.round(progressData.percent)}% verstreken`;
+                } else if (status.nextStart) {
+                     subText = "De tijd tikt...";
+                } else {
+                    subText = "Tot volgend jaar!";
+                }
 
                 const cardHTML = `
                     <div class="veg-card" style="border-top: 4px solid ${status.color}">
@@ -299,11 +394,11 @@
 
                         <div class="calendar-grid">
                             <div class="cal-item border-blue">
-                                <span class="cal-label">🏠 Zaaien Binnen</span>
+                                <span class="cal-label">🏠 Binnen</span>
                                 <span class="cal-val">${htmlIndoor}</span>
                             </div>
                             <div class="cal-item border-yellow">
-                                <span class="cal-label">🌤️ Zaaien Buiten</span>
+                                <span class="cal-label">🌤️ Buiten</span>
                                 <span class="cal-val">${htmlOutdoor}</span>
                             </div>
                             <div class="cal-item border-green">
@@ -319,10 +414,14 @@
                         <div class="action-box">
                             <div class="action-title">Huidige status</div>
                             <div class="action-main" style="color: ${status.color}">${status.text}</div>
-                            <div class="action-sub">Check je zadenzakje voor exacte data</div>
+                            <div class="action-sub">${subText}</div>
                             
-                            <div class="progress-container">
-                                <div class="progress-bar" style="background: ${status.color}; width: 100%"></div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="background: ${status.color}; width: ${progressData.percent}%"></div>
+                            </div>
+                            <div class="progress-labels">
+                                <span>${progressData.labelLeft}</span>
+                                <span>${progressData.labelRight}</span>
                             </div>
                         </div>
                     </div>
